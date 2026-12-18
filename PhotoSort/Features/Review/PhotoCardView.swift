@@ -236,7 +236,7 @@ struct PhotoCardView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
                         .frame(height: 28)
-                        .glassEffect(.regular.tint(.black.opacity(0.32)), in: .capsule)
+                        .psGlassEffect(in: Capsule(), tint: .black.opacity(0.32))
                         .padding(12)
                     }
                     Spacer()

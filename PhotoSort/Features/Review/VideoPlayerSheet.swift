@@ -49,7 +49,7 @@ struct VideoPlayerSheet: View {
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(.white)
                             .frame(width: 44, height: 44)
-                            .glassEffect(.regular.tint(.black.opacity(0.3)), in: .circle)
+                            .psGlassEffect(in: Circle(), tint: .black.opacity(0.3))
                     }
                     .accessibilityLabel("关闭视频")
 
@@ -61,7 +61,7 @@ struct VideoPlayerSheet: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
                             .frame(height: 44)
-                            .glassEffect(.regular.tint(.black.opacity(0.3)), in: .capsule)
+                            .psGlassEffect(in: Capsule(), tint: .black.opacity(0.3))
                     }
                 }
                 .padding(.horizontal, 16)

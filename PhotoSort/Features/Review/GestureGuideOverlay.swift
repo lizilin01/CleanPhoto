@@ -77,7 +77,7 @@ struct GestureGuideOverlay: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .glassEffect(.regular.tint(Color.black.opacity(0.35)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .psGlassEffect(in: RoundedRectangle(cornerRadius: 16, style: .continuous), tint: Color.black.opacity(0.35))
     }
 
     private func sidePill(_ title: String, _ detail: String) -> some View {
@@ -90,7 +90,7 @@ struct GestureGuideOverlay: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .glassEffect(.regular.tint(Color.black.opacity(0.35)), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .psGlassEffect(in: RoundedRectangle(cornerRadius: 14, style: .continuous), tint: Color.black.opacity(0.35))
     }
 }
 

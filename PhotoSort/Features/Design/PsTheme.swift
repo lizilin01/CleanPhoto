@@ -107,31 +107,31 @@ extension Button {
         switch kind {
         case .primary:
             self
-                .buttonStyle(.glassProminent)
+                .psGlassButtonStyle(prominent: true)
                 .buttonBorderShape(.capsule)
                 .tint(PsColor.primaryFill)
                 .foregroundStyle(PsColor.primaryLabel)
         case .secondary:
             self
-                .buttonStyle(.glass)
+                .psGlassButtonStyle()
                 .buttonBorderShape(.capsule)
                 .tint(PsColor.text)
                 .foregroundStyle(PsColor.text)
         case .keep:
             self
-                .buttonStyle(.glassProminent)
+                .psGlassButtonStyle(prominent: true)
                 .buttonBorderShape(.capsule)
                 .tint(PsColor.green)
                 .foregroundStyle(.white)
         case .release:
             self
-                .buttonStyle(.glassProminent)
+                .psGlassButtonStyle(prominent: true)
                 .buttonBorderShape(.capsule)
                 .tint(PsColor.red)
                 .foregroundStyle(.white)
         case .inlineDelete:
             self
-                .buttonStyle(.glass)
+                .psGlassButtonStyle()
                 .buttonBorderShape(.capsule)
                 .tint(PsColor.red)
                 .foregroundStyle(PsColor.redText)
@@ -188,10 +188,67 @@ enum PsDate {
     }
 }
 
+/// iOS 26+ 使用系统 GlassEffectContainer；iOS 17–25 直接渲染内容。
+struct PsGlassContainer<Content: View>: View {
+    var spacing: CGFloat = 16
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: spacing, content: content)
+        } else {
+            content()
+        }
+    }
+}
+
 extension View {
+    /// iOS 26+ 使用系统液态玻璃按钮样式；iOS 17–25 回退到系统 bordered 按钮样式。
+    @ViewBuilder
+    func psGlassButtonStyle(prominent: Bool = false) -> some View {
+        if #available(iOS 26.0, *) {
+            if prominent {
+                self.buttonStyle(.glassProminent)
+            } else {
+                self.buttonStyle(.glass)
+            }
+        } else {
+            if prominent {
+                self.buttonStyle(.borderedProminent)
+            } else {
+                self.buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// iOS 26+ 使用系统液态玻璃；iOS 17–25 回退到毛玻璃材质 + 细描边。
+    @ViewBuilder
+    func psGlassEffect<S: InsettableShape>(in shape: S, tint: Color? = nil) -> some View {
+        if #available(iOS 26.0, *) {
+            if let tint {
+                self.glassEffect(.regular.tint(tint), in: shape)
+            } else {
+                self.glassEffect(.regular, in: shape)
+            }
+        } else {
+            self
+                .background {
+                    ZStack {
+                        shape.fill(.ultraThinMaterial)
+                        if let tint {
+                            shape.fill(tint)
+                        }
+                    }
+                }
+                .overlay {
+                    shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.5)
+                }
+        }
+    }
+
     /// 卡片用系统液态玻璃，不铺实色，底下的页面颜色才能透出来。
     func psGlassCard(_ radius: CGFloat = PsRadius.stat) -> some View {
-        glassEffect(.regular, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+        psGlassEffect(in: RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 
     /// 输入框统一用实色填充，和玻璃按钮拉开层级。
@@ -279,7 +336,7 @@ struct PsDecisionCapsule: View {
         .foregroundStyle(.white)
         .padding(.horizontal, height >= 44 ? 16 : 12)
         .frame(height: height)
-        .glassEffect(.regular.tint(tint), in: .capsule)
+        .psGlassEffect(in: Capsule(), tint: tint)
         .accessibilityElement()
         .accessibilityLabel(text)
     }
@@ -299,7 +356,7 @@ struct PsGlassIconButton: View {
                 .foregroundStyle(PsColor.text)
                 .frame(width: side, height: side)
         }
-        .buttonStyle(.glass)
+        .psGlassButtonStyle()
         .buttonBorderShape(.circle)
         .tint(PsColor.text)
         .accessibilityLabel(label)
@@ -348,7 +405,7 @@ struct PsPartialAccessBanner: View {
         .padding(.leading, 16)
         .padding(.trailing, 6)
         .frame(minHeight: 52)
-        .glassEffect(.regular, in: .capsule)
+        .psGlassEffect(in: Capsule())
     }
 }
 

@@ -12,20 +12,39 @@ struct LibraryShellView: View {
     @Bindable var model: ReviewModel
 
     var body: some View {
-        TabView(selection: $model.selectedTab) {
-            Tab("回顾", systemImage: "photo.on.rectangle", value: LibraryTab.review) {
+        tabContent
+            // 选中项用强调色。只加在标签栏上，整理页的按钮各自有 tint。
+            .tint(PsColor.accent)
+            .toolbar(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        if #available(iOS 18.0, *) {
+            TabView(selection: $model.selectedTab) {
+                Tab("回顾", systemImage: "photo.on.rectangle", value: LibraryTab.review) {
+                    tabRoot { HomeView(model: model) }
+                }
+                Tab("清理", systemImage: "trash", value: LibraryTab.clean) {
+                    tabRoot { CleanupView(model: model) }
+                }
+                Tab("记录", systemImage: "chart.bar", value: LibraryTab.records) {
+                    tabRoot { DoneListView(model: model) }
+                }
+            }
+        } else {
+            TabView(selection: $model.selectedTab) {
                 tabRoot { HomeView(model: model) }
-            }
-            Tab("清理", systemImage: "trash", value: LibraryTab.clean) {
+                    .tabItem { Label("回顾", systemImage: "photo.on.rectangle") }
+                    .tag(LibraryTab.review)
                 tabRoot { CleanupView(model: model) }
-            }
-            Tab("记录", systemImage: "chart.bar", value: LibraryTab.records) {
+                    .tabItem { Label("清理", systemImage: "trash") }
+                    .tag(LibraryTab.clean)
                 tabRoot { DoneListView(model: model) }
+                    .tabItem { Label("记录", systemImage: "chart.bar") }
+                    .tag(LibraryTab.records)
             }
         }
-        // 选中项用强调色。只加在标签栏上，整理页的按钮各自有 tint。
-        .tint(PsColor.accent)
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     private func tabRoot<Content: View>(@ViewBuilder content: () -> Content) -> some View {

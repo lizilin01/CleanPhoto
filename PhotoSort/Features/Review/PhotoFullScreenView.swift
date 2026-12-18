@@ -85,7 +85,7 @@ struct PhotoFullScreenView: View {
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .glassEffect(.regular.tint(.black.opacity(0.35)), in: .circle)
+                        .psGlassEffect(in: Circle(), tint: .black.opacity(0.35))
                 }
                 .accessibilityLabel("关闭全屏")
 
@@ -99,7 +99,7 @@ struct PhotoFullScreenView: View {
                         .minimumScaleFactor(0.85)
                         .padding(.horizontal, 16)
                         .frame(height: 44)
-                        .glassEffect(.regular.tint(.black.opacity(0.35)), in: .capsule)
+                        .psGlassEffect(in: Capsule(), tint: .black.opacity(0.35))
                 }
 
                 Spacer(minLength: 8)
@@ -113,7 +113,7 @@ struct PhotoFullScreenView: View {
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .glassEffect(.regular.tint(.black.opacity(0.35)), in: .circle)
+                        .psGlassEffect(in: Circle(), tint: .black.opacity(0.35))
                 }
                 .accessibilityLabel(showsInfo ? "收起照片详情" : "查看照片详情")
             }
@@ -132,7 +132,7 @@ struct PhotoFullScreenView: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(height: 36)
-                .glassEffect(.regular.tint(.black.opacity(0.4)), in: .capsule)
+                .psGlassEffect(in: Capsule(), tint: .black.opacity(0.4))
             }
 
             Spacer()
@@ -161,7 +161,7 @@ struct PhotoFullScreenView: View {
                         }
                         .padding(.horizontal, 16)
                         .frame(height: 36)
-                        .glassEffect(.regular.tint(.black.opacity(0.38)), in: .capsule)
+                        .psGlassEffect(in: Capsule(), tint: .black.opacity(0.38))
                     }
                     .buttonStyle(.plain)
                     .padding(.bottom, 12)
@@ -212,9 +212,9 @@ struct PhotoFullScreenView: View {
             }
         }
         .padding(16)
-        .glassEffect(
-            .regular.tint(.black.opacity(0.48)),
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        .psGlassEffect(
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous),
+            tint: .black.opacity(0.48)
         )
     }
 
@@ -470,7 +470,12 @@ private nonisolated struct PhotoDetailMetadata: Sendable, Equatable {
             let resources = PHAssetResource.assetResources(for: asset)
             let primary = resources.first(where: { $0.type == .photo || $0.type == .fullSizePhoto }) ?? resources.first
 
-            let filename = primary?.filename
+            let filename: String?
+            if #available(iOS 27.0, *) {
+                filename = primary?.filename
+            } else {
+                filename = primary?.originalFilename
+            }
             let format = primary.flatMap(Self.formatName(for:))
             let fileSizeText: String? = primary.flatMap { resource in
                 guard let size = resource.value(forKey: "fileSize") as? Int64, size > 0 else { return nil }
@@ -506,7 +511,13 @@ private nonisolated struct PhotoDetailMetadata: Sendable, Equatable {
             if type.conforms(to: .webP) { return "WEBP" }
             if type.conforms(to: .rawImage) { return "RAW" }
         }
-        guard let name = resource.filename else { return nil }
+        let name: String?
+        if #available(iOS 27.0, *) {
+            name = resource.filename
+        } else {
+            name = resource.originalFilename
+        }
+        guard let name else { return nil }
         let ext = (name as NSString).pathExtension
         return ext.isEmpty ? nil : ext.uppercased()
     }

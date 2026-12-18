@@ -201,7 +201,7 @@ final class PhotoLibraryClient: NSObject, PHPhotoLibraryChangeObserver {
             let mappings = library.cloudIdentifierMappings(forLocalIdentifiers: slice)
             for (localID, result) in mappings {
                 if case .success(let cloudID) = result {
-                    let value = cloudID.archivalStringValue
+                    let value = Self.cloudIdentifierString(cloudID)
                     if !value.isEmpty {
                         resolved[localID] = value
                     }
@@ -220,7 +220,7 @@ final class PhotoLibraryClient: NSObject, PHPhotoLibraryChangeObserver {
         var start = 0
         while start < cloudIDs.count {
             let end = min(start + chunkSize, cloudIDs.count)
-            let identifiers = cloudIDs[start..<end].compactMap { PHCloudIdentifier(archivalStringValue: $0) }
+            let identifiers = cloudIDs[start..<end].compactMap { Self.makeCloudIdentifier(from: $0) }
             guard !identifiers.isEmpty else {
                 start = end
                 continue
@@ -228,12 +228,28 @@ final class PhotoLibraryClient: NSObject, PHPhotoLibraryChangeObserver {
             let mappings = library.localIdentifierMappings(for: identifiers)
             for (cloudID, result) in mappings {
                 if case .success(let localID) = result, !localID.isEmpty {
-                    resolved[cloudID.archivalStringValue] = localID
+                    resolved[Self.cloudIdentifierString(cloudID)] = localID
                 }
             }
             start = end
         }
         return resolved
+    }
+
+    private nonisolated static func cloudIdentifierString(_ cloudID: PHCloudIdentifier) -> String {
+        if #available(iOS 18.2, *) {
+            return cloudID.archivalStringValue
+        } else {
+            return cloudID.stringValue
+        }
+    }
+
+    private nonisolated static func makeCloudIdentifier(from value: String) -> PHCloudIdentifier? {
+        if #available(iOS 18.2, *) {
+            return PHCloudIdentifier(archivalStringValue: value)
+        } else {
+            return PHCloudIdentifier(stringValue: value)
+        }
     }
 
     /// 确认单确认之后才调用。系统会再问一次用户，拒绝时抛出。

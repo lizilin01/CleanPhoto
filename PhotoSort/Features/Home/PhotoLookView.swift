@@ -34,7 +34,7 @@ struct PhotoLookView: View {
                     .minimumScaleFactor(0.8)
                     .padding(.horizontal, 16)
                     .frame(height: 44)
-                    .glassEffect(.regular, in: .capsule)
+                    .psGlassEffect(in: Capsule())
                 Spacer(minLength: 8)
                 Color.clear
                     .frame(width: 44, height: 44)
@@ -94,7 +94,7 @@ struct PhotoLookView: View {
     }
 
     private var bottomBar: some View {
-        GlassEffectContainer(spacing: 16) {
+        PsGlassContainer(spacing: 16) {
             HStack(spacing: 16) {
                 Button {
                     confirmingDelete = true
@@ -108,7 +108,7 @@ struct PhotoLookView: View {
                 if kept {
                     PsActionLabel(symbol: "checkmark", title: "已留下")
                         .foregroundStyle(PsColor.greenText)
-                        .glassEffect(.regular, in: .capsule)
+                        .psGlassEffect(in: Capsule())
                         .accessibilityLabel("已留下")
                 } else {
                     Button {

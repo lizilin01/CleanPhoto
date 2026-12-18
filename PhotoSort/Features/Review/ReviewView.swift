@@ -160,7 +160,7 @@ struct ReviewView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 22)
             .frame(height: 62)
-            .glassEffect(.regular.tint(.black.opacity(0.32)), in: .capsule)
+            .psGlassEffect(in: Capsule(), tint: .black.opacity(0.32))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("播放视频")
@@ -191,7 +191,7 @@ struct ReviewView: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 50)
-            .glassEffect(.regular, in: .capsule)
+            .psGlassEffect(in: Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 dateText.isEmpty
@@ -211,7 +211,7 @@ struct ReviewView: View {
     // MARK: - 底部三粒
 
     private var bottomBar: some View {
-        GlassEffectContainer(spacing: 16) {
+        PsGlassContainer(spacing: 16) {
             HStack(spacing: 16) {
                 deleteButton
                 albumButton

@@ -109,7 +109,7 @@ nonisolated struct DecisionEntry: Equatable, Sendable {
     }
 }
 
-enum ReviewScope: Hashable, Sendable {
+nonisolated enum ReviewScope: Hashable, Sendable {
     case photos
     case screenshots
     case videos

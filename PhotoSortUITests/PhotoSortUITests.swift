@@ -231,12 +231,23 @@ final class PhotoSortUITests: XCTestCase {
 
         // 系统确认后回到整理页，确认单消失
         XCTAssertFalse(sheetTitle.waitForExistence(timeout: 10), "系统确认后确认单还在")
+        let nextGroup = app.buttons["放手"].firstMatch
+        let roundDone = app.staticTexts["这一轮都看完了"].firstMatch
+        let allDone = text(containing: "都整理完了")
         XCTAssertTrue(
-            app.buttons["放手"].firstMatch.waitForExistence(timeout: 15)
-                || app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "图库里")).firstMatch.exists,
+            nextGroup.waitForExistence(timeout: 15) || roundDone.waitForExistence(timeout: 15) || allDone.exists,
             "确认删除后界面停在异常状态"
         )
         snap("14-after-delete")
+
+        // 如果这一轮都看过了，验证「再看一轮」能重新进入整理
+        if roundDone.exists {
+            let replay = app.buttons["再看一轮"].firstMatch
+            XCTAssertTrue(replay.waitForExistence(timeout: 5), "空状态缺少再看一轮")
+            snap("14b-round-done")
+            replay.tap()
+            XCTAssertTrue(app.buttons["放手"].firstMatch.waitForExistence(timeout: 10), "再看一轮后没回到整理页")
+        }
 
         // 记录页已放手的数字应该增加
         app.buttons["返回"].firstMatch.tap()

@@ -129,7 +129,8 @@ nonisolated enum ScreenshotOCR {
                 if errorMessage != nil { break }
                 // 每张都回主线程刷进度会让长批次掉帧，四张一次足够顺滑。
                 if completed % 4 == 0 {
-                    await MainActor.run { progress(Double(completed) / total) }
+                    let fraction = Double(completed) / total
+                    await MainActor.run { progress(fraction) }
                 }
                 enqueueNext()
             }

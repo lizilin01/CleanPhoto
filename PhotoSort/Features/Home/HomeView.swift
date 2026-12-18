@@ -97,7 +97,7 @@ struct HomeView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 11)
                         .frame(height: 26)
-                        .glassEffect(.regular.tint(.black.opacity(0.3)), in: .capsule)
+                        .psGlassEffect(in: Capsule(), tint: .black.opacity(0.3))
                     Spacer(minLength: 0)
                     Text("下一张，\n会是哪段回忆？")
                         .font(.system(size: 27, weight: .bold))

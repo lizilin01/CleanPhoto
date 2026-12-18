@@ -106,7 +106,7 @@ struct DayMemoryView: View {
             }
             .padding(.horizontal, 6)
             .frame(height: 50)
-            .glassEffect(.regular, in: .capsule)
+            .psGlassEffect(in: Capsule())
 
             HStack(spacing: 0) {
                 PsGlassIconButton(systemName: "xmark", iconSize: 16, label: "关闭") {
@@ -226,7 +226,7 @@ struct DayMemoryView: View {
     }
 
     private var actions: some View {
-        GlassEffectContainer(spacing: 16) {
+        PsGlassContainer(spacing: 16) {
             HStack(spacing: 16) {
                 Button {
                     confirmingDelete = true
@@ -240,7 +240,7 @@ struct DayMemoryView: View {
                 if selectedIsKept {
                     PsActionLabel(symbol: "checkmark", title: "已留下")
                         .foregroundStyle(PsColor.greenText)
-                        .glassEffect(.regular, in: .capsule)
+                        .psGlassEffect(in: Capsule())
                         .accessibilityLabel("已留下")
                 } else {
                     Button {

@@ -272,7 +272,7 @@ struct DoneListView: View {
         .padding(.leading, 20)
         .padding(.trailing, 8)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: Capsule())
+        .psGlassEffect(in: Capsule())
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }
